@@ -1268,6 +1268,7 @@ MonoBehaviour:
   learningRate: 0.11
   useBounceRaycast: 0
   seed: 0
+  learning: 1
   showInfo: 1
   trainingSamples: 0
 --- !u!4 &1037917859

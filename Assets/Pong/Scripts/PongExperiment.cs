@@ -10,6 +10,9 @@ using UnityEngine;
 ///   -bounce 1           bounce raycast improvement on
 ///   -static 1           control run: the network does not move the paddle
 ///   -tanhDerivative 1   extension: use the tanh derivative in back propagation
+///   -serve 1            each point is a new serve: the ball restarts in a random direction after it
+///                       reaches the paddle or the back wall (or after 8 s without either)
+///   -freezeAfter 300    stop training after 300 game seconds (test the learned weights)
 ///   -seed 3             reproducible run
 ///   -duration 600       game seconds to play, then quit
 ///   -interval 30        log every n game seconds
@@ -24,7 +27,14 @@ public class PongExperiment : MonoBehaviour
 
     float duration, interval;
     string outPath;
-    readonly StringBuilder csv = new StringBuilder("time_s,saved,missed,save_rate,window_saved,window_missed,window_save_rate,training_samples\n");
+    readonly StringBuilder csv = new StringBuilder("time_s,saved,missed,save_rate,window_saved,window_missed,window_save_rate,training_samples,stuck_resets\n");
+
+    // Serve mode: every point starts with a new serve, so the ball cannot settle into one repeating path
+    bool serve;
+    MoveBall ballMover;
+    float lastEvents, lastEventTime;
+    int stuckResets;
+    const float StuckSeconds = 8f;
 
     void Awake()
     {
@@ -38,6 +48,7 @@ public class PongExperiment : MonoBehaviour
         if (Num(a, "-static", out float st) && st > 0) { brain.enabled = false; any = true; }
         if (Num(a, "-tanhDerivative", out float td)) { ANN.useTanhDerivative = td > 0; any = true; }
         if (Num(a, "-timeScale", out float ts)) Time.timeScale = ts;
+        if (Num(a, "-serve", out float sv) && sv > 0) { serve = true; any = true; ballMover = brain.ball.GetComponent<MoveBall>(); }
         outPath = Str(a, "-out");
         duration = Num(a, "-duration", out float d) ? d : 0f;
         interval = Num(a, "-interval", out float iv) ? iv : 30f;
@@ -46,10 +57,35 @@ public class PongExperiment : MonoBehaviour
         if (any || duration > 0 || frames != null)
             Time.captureFramerate = 60; // fixed game time per frame: runs are repeatable and independent of PC speed
 
+        if (Num(a, "-freezeAfter", out float fz)) { any = true; StartCoroutine(FreezeAt(fz)); }
         if (duration > 0) StartCoroutine(Log());
         if (frames != null)
             StartCoroutine(Record(frames, Num(a, "-recordEvery", out float e) ? (int)e : 4,
                                   Num(a, "-recordCount", out float c) ? (int)c : 300));
+    }
+
+    void Update()
+    {
+        if (!serve) return;
+        float events = brain.numSaved + brain.numMissed;
+        if (events != lastEvents)
+        {
+            lastEvents = events;
+            lastEventTime = Time.time;
+            ballMover.ResetBall();          // next serve
+        }
+        else if (Time.time - lastEventTime > StuckSeconds)
+        {
+            lastEventTime = Time.time;
+            stuckResets++;
+            ballMover.ResetBall();          // the ball reached neither side for 8 s
+        }
+    }
+
+    IEnumerator FreezeAt(float t)
+    {
+        while (Time.time < t) yield return null;
+        brain.learning = false; // from now on the network only predicts with the weights it has learned
     }
 
     IEnumerator Log()
@@ -62,7 +98,7 @@ public class PongExperiment : MonoBehaviour
             lastSaved = brain.numSaved; lastMissed = brain.numMissed;
             string F(float v) => v.ToString("0.####", CultureInfo.InvariantCulture);
             csv.Append($"{F(t)},{F(brain.numSaved)},{F(brain.numMissed)},{F(brain.SaveRate)},{F(ws)},{F(wm)}," +
-                       $"{F(ws + wm > 0 ? ws / (ws + wm) : 0)},{brain.trainingSamples}\n");
+                       $"{F(ws + wm > 0 ? ws / (ws + wm) : 0)},{brain.trainingSamples},{stuckResets}\n");
         }
         if (outPath != null)
         {

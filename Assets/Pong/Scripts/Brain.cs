@@ -27,6 +27,8 @@ public class Brain : MonoBehaviour
     public bool useBounceRaycast = false;
     [Tooltip("0 = random start; any other value repeats the same run")]
     public int seed = 0;
+    [Tooltip("Off = the weights are frozen: the network only predicts, the target (dy) is not used")]
+    public bool learning = true;
 
     [Header("Info")]
     public bool showInfo = true;
@@ -76,9 +78,9 @@ public class Brain : MonoBehaviour
             List<double> output = Run(ball.transform.position.x, ball.transform.position.y,
                                       brb.linearVelocity.x, brb.linearVelocity.y,
                                       paddle.transform.position.x, paddle.transform.position.y,
-                                      dy, true);
+                                      dy, learning);
             yvel = (float)output[0];
-            trainingSamples++;
+            if (learning) trainingSamples++;
         }
         else
             yvel = 0;
@@ -123,7 +125,7 @@ public class Brain : MonoBehaviour
         var style = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, fontSize = 18 };
         GUI.Box(new Rect(10, 10, 460, 82),
             $"Kurtarılan: {numSaved}   Kaçırılan: {numMissed}   Başarı: %{SaveRate * 100:0}\n" +
-            $"Öğrenme hızı: {learningRate}   Sekme ışını: {(useBounceRaycast ? "açık" : "kapalı")}\n" +
+            $"Öğrenme hızı: {learningRate:0.####}   Sekme ışını: {(useBounceRaycast ? "açık" : "kapalı")}\n" +
             $"Eğitim örneği: {trainingSamples}", style);
     }
 }
