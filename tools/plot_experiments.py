@@ -21,6 +21,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 ORDER = ["static", "lr0.001", "lr0.001_bounce", "lr0.11", "lr0.11_bounce", "lr0.11_tanhd"]
 COLORS = {"static": "#7a7a7a", "lr0.001": "#e07b00", "lr0.001_bounce": "#b04aa6",
           "lr0.11": "#2a6fdb", "lr0.11_bounce": "#1a9e5c", "lr0.11_tanhd": "#d1495b"}
+FREEZE = [("lr0.11", "lr0.11_freeze"), ("lr0.11_bounce", "lr0.11_bounce_freeze"), ("lr0.001", "lr0.001_freeze")]
 
 
 def load():
@@ -64,15 +65,16 @@ def main():
     # 2. First minute vs last five minutes
     summary = {"seeds": n_seeds, "conditions": {}}
     first, last = [], []
-    for c in conds:
+    for c in [c for c in ORDER + [f for _, f in FREEZE] if c in runs]:
         f = [rate(rows[:2]) * 100 for rows in runs[c].values()]
         l = [rate(rows[-10:]) * 100 for rows in runs[c].values()]
         whole = [rate(rows) * 100 for rows in runs[c].values()]
         samples = [float(rows[-1]["training_samples"]) for rows in runs[c].values()]
         serves = [float(rows[-1]["saved"]) + float(rows[-1]["missed"]) for rows in runs[c].values()]
         stuck = [float(rows[-1]["stuck_resets"]) for rows in runs[c].values()]
-        first.append(f)
-        last.append(l)
+        if c in conds:
+            first.append(f)
+            last.append(l)
         summary["conditions"][c] = {
             "label": labels[c],
             "first_minute_pct": [round(st.mean(f), 1), round(st.stdev(f), 1)],
@@ -115,6 +117,27 @@ def main():
     fig.tight_layout()
     fig.savefig(OUT / "training_samples.png", dpi=140)
     plt.close(fig)
+
+    # 4. Learned or only tracking? Same runs until minute 5, then the weights are frozen in one of them
+    pairs = [(a, b) for a, b in FREEZE if a in runs and b in runs]
+    if pairs:
+        fig, axes = plt.subplots(1, len(pairs), figsize=(5 * len(pairs), 4.2), sharey=True)
+        for ax, (a, b) in zip(np.atleast_1d(axes), pairs):
+            for c, style, name in [(a, "-", "öğrenmeye devam"), (b, "--", "5. dakikada donduruldu")]:
+                t = np.array([float(r["time_s"]) for r in next(iter(runs[c].values()))])
+                m = np.array([[float(r["window_save_rate"]) for r in rows] for rows in runs[c].values()]) * 100
+                ax.plot(t / 60, m.mean(axis=0), style, color=COLORS[a], lw=2, label=name)
+            ax.axvline(5, color="#444", lw=1, ls=":")
+            ax.set_title(labels[a])
+            ax.set_xlabel("Oyun süresi (dakika)")
+            ax.set_ylim(0, 102)
+            ax.grid(alpha=0.3)
+            ax.legend(loc="lower left", fontsize=9)
+        np.atleast_1d(axes)[0].set_ylabel("Kurtarma oranı (%)")
+        fig.suptitle("Ağ öğrendi mi, yoksa sadece anlık hedefi mi izliyor? (5. dakikadan sonra ağırlıklar sabit)")
+        fig.tight_layout()
+        fig.savefig(OUT / "freeze_test.png", dpi=140)
+        plt.close(fig)
 
     (DATA.parent / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(summary, indent=1, ensure_ascii=False))
