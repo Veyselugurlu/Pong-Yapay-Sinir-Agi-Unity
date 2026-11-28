@@ -135,11 +135,11 @@ public class ANN{
 				if(i == numHidden)
 				{
 					error = desiredOutput[j] - outputs[j];
-					layers[i].neurons[j].errorGradient = outputs[j] * (1-outputs[j]) * error;
+					layers[i].neurons[j].errorGradient = Derivative(outputs[j]) * error;
 				}
 				else
 				{
-					layers[i].neurons[j].errorGradient = layers[i].neurons[j].output * (1-layers[i].neurons[j].output);
+					layers[i].neurons[j].errorGradient = Derivative(layers[i].neurons[j].output);
 					double errorGradSum = 0;
 					for(int p = 0; p < layers[i+1].numNeurons; p++)
 					{
@@ -164,6 +164,15 @@ public class ANN{
 
 		}
 
+	}
+
+	// Lecture code uses o * (1 - o), the sigmoid derivative, although the activation is tanh.
+	// Extension experiment: the tanh derivative 1 - o^2. Default false = lecture behaviour.
+	public static bool useTanhDerivative = false;
+
+	double Derivative(double o)
+	{
+		return useTanhDerivative ? 1 - o * o : o * (1 - o);
 	}
 
 	double ActivationFunction(double value)
