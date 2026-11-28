@@ -1,0 +1,212 @@
+{
+ "seeds": 10,
+ "conditions": {
+  "static": {
+   "label": "Kontrol: raket hareketsiz",
+   "first_minute_pct": [
+    25.5,
+    11.3
+   ],
+   "last_5_min_pct": [
+    24.0,
+    1.5
+   ],
+   "whole_run_pct": [
+    24.9,
+    1.0
+   ],
+   "last_5_min_min_max": [
+    21.8,
+    25.8
+   ],
+   "training_samples": 0,
+   "samples_per_serve": 0.0,
+   "serves": 477,
+   "stuck_resets": 0.0
+  },
+  "lr0.001": {
+   "label": "Öğrenme hızı 0.001",
+   "first_minute_pct": [
+    44.5,
+    6.5
+   ],
+   "last_5_min_pct": [
+    41.9,
+    2.4
+   ],
+   "whole_run_pct": [
+    41.9,
+    1.7
+   ],
+   "last_5_min_min_max": [
+    38.6,
+    45.7
+   ],
+   "training_samples": 32207,
+   "samples_per_serve": 65.8,
+   "serves": 489,
+   "stuck_resets": 0.0
+  },
+  "lr0.001_bounce": {
+   "label": "0.001 + sekme ışını",
+   "first_minute_pct": [
+    48.5,
+    7.0
+   ],
+   "last_5_min_pct": [
+    48.8,
+    6.8
+   ],
+   "whole_run_pct": [
+    47.3,
+    3.3
+   ],
+   "last_5_min_min_max": [
+    42.5,
+    66.0
+   ],
+   "training_samples": 35423,
+   "samples_per_serve": 72.4,
+   "serves": 489,
+   "stuck_resets": 0.0
+  },
+  "lr0.11": {
+   "label": "Öğrenme hızı 0.11 (ders)",
+   "first_minute_pct": [
+    93.9,
+    3.5
+   ],
+   "last_5_min_pct": [
+    93.9,
+    1.6
+   ],
+   "whole_run_pct": [
+    93.5,
+    1.0
+   ],
+   "last_5_min_min_max": [
+    90.4,
+    96.0
+   ],
+   "training_samples": 32128,
+   "samples_per_serve": 63.9,
+   "serves": 502,
+   "stuck_resets": 0.0
+  },
+  "lr0.11_bounce": {
+   "label": "0.11 + sekme ışını",
+   "first_minute_pct": [
+    99.0,
+    1.7
+   ],
+   "last_5_min_pct": [
+    94.8,
+    9.0
+   ],
+   "whole_run_pct": [
+    96.6,
+    4.5
+   ],
+   "last_5_min_min_max": [
+    69.2,
+    98.8
+   ],
+   "training_samples": 35404,
+   "samples_per_serve": 70.4,
+   "serves": 503,
+   "stuck_resets": 0.0
+  },
+  "lr0.11_tanhd": {
+   "label": "0.11 + tanh türevi",
+   "first_minute_pct": [
+    93.9,
+    3.6
+   ],
+   "last_5_min_pct": [
+    94.3,
+    1.2
+   ],
+   "whole_run_pct": [
+    93.9,
+    1.1
+   ],
+   "last_5_min_min_max": [
+    92.0,
+    96.0
+   ],
+   "training_samples": 32127,
+   "samples_per_serve": 64.0,
+   "serves": 502,
+   "stuck_resets": 0.0
+  },
+  "lr0.11_freeze": {
+   "label": "0.11, 5. dk'da donduruldu",
+   "first_minute_pct": [
+    93.9,
+    3.5
+   ],
+   "last_5_min_pct": [
+    16.4,
+    3.6
+   ],
+   "whole_run_pct": [
+    55.7,
+    2.2
+   ],
+   "last_5_min_min_max": [
+    12.7,
+    26.0
+   ],
+   "training_samples": 15914,
+   "samples_per_serve": 32.5,
+   "serves": 489,
+   "stuck_resets": 0.0
+  },
+  "lr0.11_bounce_freeze": {
+   "label": "0.11 + sekme, 5. dk'da donduruldu",
+   "first_minute_pct": [
+    99.0,
+    1.7
+   ],
+   "last_5_min_pct": [
+    17.8,
+    4.1
+   ],
+   "whole_run_pct": [
+    59.1,
+    1.9
+   ],
+   "last_5_min_min_max": [
+    13.0,
+    25.5
+   ],
+   "training_samples": 17704,
+   "samples_per_serve": 36.2,
+   "serves": 489,
+   "stuck_resets": 0.0
+  },
+  "lr0.001_freeze": {
+   "label": "0.001, 5. dk'da donduruldu",
+   "first_minute_pct": [
+    44.5,
+    6.5
+   ],
+   "last_5_min_pct": [
+    15.1,
+    3.4
+   ],
+   "whole_run_pct": [
+    28.6,
+    1.5
+   ],
+   "last_5_min_min_max": [
+    8.4,
+    21.4
+   ],
+   "training_samples": 15962,
+   "samples_per_serve": 33.1,
+   "serves": 482,
+   "stuck_resets": 0.0
+  }
+ }
+}
